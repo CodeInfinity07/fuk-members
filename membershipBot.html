@@ -1,0 +1,1840 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bot Management Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --accent: #06b6d4;
+            --info: #8b5cf6;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-input: #334155;
+            --text: #f8fafc;
+            --text-muted: #64748b;
+            --border: #475569;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-dark);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--accent), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .tabs {
+            display: flex;
+            background: var(--bg-input);
+            border-radius: 8px;
+            padding: 4px;
+            margin-bottom: 2rem;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: transparent;
+            border: none;
+            border-radius: 6px;
+            color: var(--text-muted);
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .tab.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+        }
+
+        .icon-primary {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--primary);
+        }
+
+        .icon-success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .icon-warning {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .icon-accent {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--accent);
+        }
+
+        .icon-info {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--info);
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+            margin-bottom: 8px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-accent {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-info {
+            background: var(--info);
+            color: white;
+        }
+
+        .btn-error {
+            background: var(--error);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .input-group {
+            margin-bottom: 1rem;
+        }
+
+        .input-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text);
+            font-size: 1rem;
+            font-family: 'Monaco', monospace;
+            transition: border-color 0.2s;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.1);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .stat {
+            background: var(--bg-input);
+            padding: 1rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+        }
+
+        .value-primary {
+            color: var(--primary);
+        }
+
+        .value-success {
+            color: var(--success);
+        }
+
+        .value-warning {
+            color: var(--warning);
+        }
+
+        .value-error {
+            color: var(--error);
+        }
+
+        .value-info {
+            color: var(--info);
+        }
+
+        .progress {
+            width: 100%;
+            height: 6px;
+            background: var(--bg-input);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .bot-list {
+            max-height: 300px;
+            overflow-y: auto;
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .bot-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            margin-bottom: 4px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 6px;
+            border-left: 3px solid transparent;
+            font-size: 0.85rem;
+        }
+
+        .bot-item.member {
+            border-left-color: var(--success);
+        }
+
+        .bot-item.non-member {
+            border-left-color: var(--error);
+        }
+
+        .bot-item.checking {
+            border-left-color: var(--accent);
+        }
+
+        .bot-item.connected {
+            border-left-color: var(--info);
+        }
+
+        .bot-item.joining {
+            border-left-color: var(--warning);
+        }
+
+        .bot-name {
+            font-family: 'Monaco', monospace;
+        }
+
+        .status-badge {
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .badge-member {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .badge-non-member {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--error);
+        }
+
+        .badge-checking {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--accent);
+        }
+
+        .badge-connected {
+            background: rgba(139, 92, 246, 0.2);
+            color: var(--info);
+        }
+
+        .badge-joining {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .badge-idle {
+            background: rgba(100, 116, 139, 0.2);
+            color: var(--text-muted);
+        }
+
+        .info-box {
+            background: var(--bg-input);
+            border-radius: 6px;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .info-value {
+            font-weight: 600;
+            font-family: 'Monaco', monospace;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0.5rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .tabs {
+                flex-direction: column;
+                gap: 4px;
+            }
+
+            .tab {
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-robot"></i> Bot Management Dashboard</h1>
+        </div>
+
+        <div class="tabs">
+            <button class="tab" onclick="switchTab('messages')">
+                <i class="fas fa-comment"></i> Messages
+            </button>
+            <button class="tab" onclick="switchTab('mic')">
+                <i class="fas fa-microphone"></i> Mic Task
+            </button>
+            <!-- Add this to the tabs section (after the Mic Task tab) -->
+            <button class="tab" onclick="switchTab('namechange')">
+                <i class="fas fa-signature"></i> Name Change
+            </button>
+            <button class="tab" onclick="switchTab('loader')">
+                <i class="fas fa-plug"></i> Loader
+            </button>
+            <button class="tab active" onclick="switchTab('membership')">
+                <i class="fas fa-user-check"></i> Membership
+            </button>
+        </div>
+
+        <!-- Messages Task -->
+        <div class="tab-content" id="messages-content">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-success">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <h3>Message Task</h3>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">Status</div>
+                        <div class="info-value" id="msgStatus">Idle</div>
+                    </div>
+
+                    <button class="btn btn-success" id="msgStartBtn" onclick="startMessageTask()">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+
+                    <button class="btn btn-warning" id="msgStopBtn" onclick="stopMessageTask()" disabled>
+                        <i class="fas fa-stop"></i> Stop
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-primary">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3>Progress</h3>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value value-success" id="msgCompleted">0</div>
+                            <div class="stat-label">Done</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-warning" id="msgProcessing">0</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-primary" id="msgTotal">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar" id="msgProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-success">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h3>Eligible Bots</h3>
+                </div>
+                <div class="bot-list" id="msgBotList">
+                    <div class="empty-state">Run membership check first</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mic Task -->
+        <div class="tab-content" id="mic-content">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-warning">
+                            <i class="fas fa-play"></i>
+                        </div>
+                        <h3>Mic Task</h3>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">Status</div>
+                        <div class="info-value" id="micStatus">Idle</div>
+                    </div>
+
+                    <button class="btn btn-warning" id="micStartBtn" onclick="startMicTask()">
+                        <i class="fas fa-play"></i> Start
+                    </button>
+
+                    <button class="btn btn-primary" id="micStopBtn" onclick="stopMicTask()" disabled>
+                        <i class="fas fa-stop"></i> Stop
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-primary">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3>Progress</h3>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value value-success" id="micCompleted">0</div>
+                            <div class="stat-label">Done</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-warning" id="micConnected">0</div>
+                            <div class="stat-label">Connected</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-primary" id="micTotal">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar" id="micProgress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-warning">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h3>Eligible Bots</h3>
+                </div>
+                <div class="bot-list" id="micBotList">
+                    <div class="empty-state">Run membership check first</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add this as a new tab-content section (after the mic-content div) -->
+        <div class="tab-content" id="namechange-content">
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-info">
+                            <i class="fas fa-edit"></i>
+                        </div>
+                        <h3>Name Change Control</h3>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Names List (one per line)</label>
+                        <textarea class="input-field" id="namesList" rows="6"
+                            placeholder="Enter names, one per line...&#10;Example:&#10;Alice&#10;Bob&#10;Charlie"></textarea>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">Status</div>
+                        <div class="info-value" id="nameChangeStatus">Idle</div>
+                    </div>
+
+                    <button class="btn btn-info" id="nameChangeStartBtn" onclick="startNameChange()">
+                        <i class="fas fa-play"></i> Start Name Change
+                    </button>
+
+                    <button class="btn btn-warning" id="nameChangeStopBtn" onclick="stopNameChange()" disabled>
+                        <i class="fas fa-stop"></i> Stop
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-primary">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3>Progress</h3>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value value-success" id="nameChangeCompleted">0</div>
+                            <div class="stat-label">Done</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-warning" id="nameChangeProcessing">0</div>
+                            <div class="stat-label">Active</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-error" id="nameChangeFailed">0</div>
+                            <div class="stat-label">Failed</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-primary" id="nameChangeTotal">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar" id="nameChangeProgress"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-success">
+                            <i class="fas fa-list"></i>
+                        </div>
+                        <h3>Name Rotation</h3>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Names in Rotation</div>
+                        <div class="info-value" id="namesCount">0</div>
+                    </div>
+                    <div class="info-box">
+                        <div class="info-label">Eligible Bots</div>
+                        <div class="info-value" id="nameChangeEligible">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-info">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h3>Name Change Results</h3>
+                </div>
+                <div class="bot-list" id="nameChangeResultsList">
+                    <div class="empty-state">Start name change to see results</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loader Task -->
+        <div class="tab-content" id="loader-content">
+            <div class="grid">
+                <!-- Replace the existing loader control card -->
+<div class="card">
+    <div class="card-header">
+        <div class="card-icon icon-info">
+            <i class="fas fa-plug"></i>
+        </div>
+        <h3>Loader Control</h3>
+    </div>
+
+    <div class="input-group">
+        <label class="input-label">Club Code</label>
+        <input type="text" class="input-field" id="loaderClubCode" placeholder="Enter club code..."
+            value="2341357">
+    </div>
+
+    <div class="input-group">
+        <label class="input-label">Number of Bots (leave empty for all)</label>
+        <input type="number" class="input-field" id="loaderBotCount" 
+            placeholder="e.g., 50" min="1">
+    </div>
+
+    <div class="info-box">
+        <div class="info-label">Status</div>
+        <div class="info-value" id="loaderStatus">Idle</div>
+    </div>
+
+    <button class="btn btn-info" id="connectBotsBtn" onclick="connectBots()">
+        <i class="fas fa-link"></i> Connect Bots
+    </button>
+
+    <button class="btn btn-success" id="joinClubBtn" onclick="joinClub()" disabled>
+        <i class="fas fa-sign-in-alt"></i> Join Club
+    </button>
+
+    <button class="btn btn-error" id="stopLoaderBtn" onclick="stopLoader()" disabled>
+        <i class="fas fa-sign-out-alt"></i> Stop & Leave
+    </button>
+</div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-primary">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h3>Connection Stats</h3>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value value-info" id="loaderConnected">0</div>
+                            <div class="stat-label">Connected</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-success" id="loaderJoined">0</div>
+                            <div class="stat-label">Joined</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-primary" id="loaderTotal">0</div>
+                            <div class="stat-label">Total</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-error" id="loaderFailed">0</div>
+                            <div class="stat-label">Failed</div>
+                        </div>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar" id="loaderProgress"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-accent">
+                            <i class="fas fa-cog"></i>
+                        </div>
+                        <h3>Settings</h3>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">Target Club</div>
+                        <div class="info-value" id="targetClub">Not Set</div>
+                    </div>
+
+                    <div class="info-box">
+                        <div class="info-label">Available Bots</div>
+                        <div class="info-value" id="availableBots">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-info">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h3>Bot Status</h3>
+                </div>
+                <div class="bot-list" id="loaderBotList">
+                    <div class="empty-state">Click "Connect Bots" to begin</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Membership Check -->
+        <div class="tab-content active" id="membership-content">
+            <div class="grid">
+                <!-- In the membership-content section, replace the first card -->
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-accent">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <h3>Control</h3>
+                    </div>
+
+                    <!-- NEW: Club Code Configuration -->
+                    <div class="input-group">
+                        <label class="input-label">Club Code</label>
+                        <input type="text" class="input-field" id="membershipClubCode" placeholder="Enter club code...">
+                    </div>
+
+                    <button class="btn btn-primary" onclick="updateClubCode()">
+                        <i class="fas fa-save"></i> Update Club Code
+                    </button>
+
+                    <div style="height: 1rem;"></div> <!-- Spacer -->
+
+                    <div class="info-box">
+                        <div class="info-label">Total Bots</div>
+                        <div class="info-value" id="totalBots">0</div>
+                    </div>
+
+                    <button class="btn btn-accent" id="startBtn" onclick="startCheck()">
+                        <i class="fas fa-search"></i> Start Check
+                    </button>
+
+                    <button class="btn btn-primary" onclick="refresh()">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-primary">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h3>Stats</h3>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value value-success" id="members">0</div>
+                            <div class="stat-label">Members</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-error" id="nonMembers">0</div>
+                            <div class="stat-label">Non-Members</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-warning" id="checking">0</div>
+                            <div class="stat-label">Checking</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-primary" id="completed">0</div>
+                            <div class="stat-label">Done</div>
+                        </div>
+                    </div>
+
+                    <div class="progress">
+                        <div class="progress-bar" id="checkProgress"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-icon icon-success">
+                            <i class="fas fa-key"></i>
+                        </div>
+                        <h3>Analytics</h3>
+                    </div>
+
+                    <div class="stats">
+                        <div class="stat">
+                            <div class="stat-value value-success" id="msgPerms">0</div>
+                            <div class="stat-label">Message</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-warning" id="micPerms">0</div>
+                            <div class="stat-label">Mic</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-primary" id="bothPerms">0</div>
+                            <div class="stat-label">Both</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-value value-error" id="noPerms">0</div>
+                            <div class="stat-label">None</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-icon icon-accent">
+                        <i class="fas fa-list"></i>
+                    </div>
+                    <h3>Bot Status</h3>
+                </div>
+                <div class="bot-list" id="botList">
+                    <div class="empty-state">Click "Start Check" to begin</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Enhanced state management with loader
+        const State = {
+            bots: [],
+            membership: { isRunning: false, totalBots: 0 },
+            messageTask: { isRunning: false, total: 0, completed: 0, processing: 0 },
+            micTask: { isRunning: false, total: 0, completed: 0, connected: 0 },
+            // Add to State object
+            nameChange: {
+                isRunning: false,
+                total: 0,
+                completed: 0,
+                failed: 0,
+                processing: 0,
+                namesList: [],
+                results: []
+            },
+            loader: {
+                isRunning: false,
+                isConnecting: false,
+                isJoining: false,
+                totalBots: 0,
+                connected: 0,
+                joined: 0,
+                failed: 0,
+                clubCode: '2341357',
+                bots: []
+            }
+        };
+
+        // Polling intervals - keep references to clear them
+        let membershipPoll = null;
+        let messagePoll = null;
+        let micPoll = null;
+        let loaderPoll = null;
+
+        // Add polling variable at the top
+        let nameChangePoll = null;
+
+        // Add this to the switchTab function's cases
+        if (tab === 'namechange') updateNameChangeTab();
+
+        // Name Change Functions
+        async function loadNameChangeData() {
+            try {
+                const response = await fetch('/api/name-change/status');
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (data.success && data.nameChangeStatus) {
+                    State.nameChange = {
+                        isRunning: data.nameChangeStatus.isRunning,
+                        total: data.nameChangeStatus.totalEligible || 0,
+                        completed: data.nameChangeStatus.completed || 0,
+                        failed: data.nameChangeStatus.failed || 0,
+                        processing: data.nameChangeStatus.processing || 0,
+                        namesList: data.nameChangeStatus.namesList || [],
+                        results: data.nameChangeStatus.results || []
+                    };
+
+                    document.getElementById('nameChangeStartBtn').disabled = State.nameChange.isRunning;
+                    document.getElementById('nameChangeStopBtn').disabled = !State.nameChange.isRunning;
+                    document.getElementById('nameChangeStatus').textContent = State.nameChange.isRunning ? 'Running' : 'Idle';
+
+                    if (State.nameChange.isRunning && !nameChangePoll) {
+                        startNameChangePolling();
+                    }
+                }
+            } catch (error) {
+                console.error('Name change load error:', error);
+            }
+        }
+
+        async function startNameChange() {
+            try {
+                const namesText = document.getElementById('namesList').value.trim();
+
+                if (!namesText) {
+                    alert('Please enter at least one name');
+                    return;
+                }
+
+                // Split by newlines and filter out empty lines
+                const names = namesText.split('\n')
+                    .map(name => name.trim())
+                    .filter(name => name.length > 0);
+
+                if (names.length === 0) {
+                    alert('Please enter at least one valid name');
+                    return;
+                }
+
+                document.getElementById('nameChangeStartBtn').disabled = true;
+                document.getElementById('nameChangeStatus').textContent = 'Starting...';
+
+                const response = await fetch('/api/name-change/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ names })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                if (data.success) {
+                    State.nameChange.isRunning = true;
+                    document.getElementById('nameChangeStopBtn').disabled = false;
+                    document.getElementById('nameChangeStatus').textContent = 'Running';
+                    startNameChangePolling();
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Name change start error:', error);
+                alert('Failed to start name change: ' + error.message);
+                document.getElementById('nameChangeStartBtn').disabled = false;
+                document.getElementById('nameChangeStatus').textContent = 'Error';
+            }
+        }
+
+        async function stopNameChange() {
+            try {
+                const response = await fetch('/api/name-change/stop', { method: 'POST' });
+                if (response.ok) {
+                    State.nameChange.isRunning = false;
+                    document.getElementById('nameChangeStartBtn').disabled = false;
+                    document.getElementById('nameChangeStopBtn').disabled = true;
+                    document.getElementById('nameChangeStatus').textContent = 'Stopped';
+                }
+            } catch (error) {
+                console.error('Name change stop error:', error);
+            }
+        }
+
+        function startNameChangePolling() {
+            if (nameChangePoll) return;
+
+            nameChangePoll = setInterval(async () => {
+                await loadNameChangeData();
+                updateNameChangeUI();
+
+                if (!State.nameChange.isRunning) {
+                    clearInterval(nameChangePoll);
+                    nameChangePoll = null;
+                }
+            }, 3000);
+        }
+
+        function updateNameChangeUI() {
+            document.getElementById('nameChangeCompleted').textContent = State.nameChange.completed;
+            document.getElementById('nameChangeProcessing').textContent = State.nameChange.processing;
+            document.getElementById('nameChangeFailed').textContent = State.nameChange.failed;
+            document.getElementById('nameChangeTotal').textContent = State.nameChange.total;
+
+            const progress = State.nameChange.total > 0
+                ? (State.nameChange.completed / State.nameChange.total) * 100
+                : 0;
+            document.getElementById('nameChangeProgress').style.width = `${progress}%`;
+
+            // Update results list
+            const resultsContainer = document.getElementById('nameChangeResultsList');
+            if (State.nameChange.results && State.nameChange.results.length > 0) {
+                const html = State.nameChange.results.map(result => {
+                    const statusClass = result.success ? 'member' : 'non-member';
+                    const statusText = result.success ? result.newName : 'Failed';
+
+                    return `
+                <div class="bot-item ${statusClass}">
+                    <div class="bot-name">${result.bot}</div>
+                    <div class="status-badge badge-${statusClass}">${statusText}</div>
+                </div>
+            `;
+                }).join('');
+                resultsContainer.innerHTML = html;
+            }
+        }
+
+        function updateNameChangeTab() {
+            const eligible = State.bots.filter(bot =>
+                bot.hasOwnProperty('membership') && bot.membership
+            );
+
+            document.getElementById('nameChangeEligible').textContent = eligible.length;
+
+            // Count names in the textarea
+            const namesText = document.getElementById('namesList').value.trim();
+            const names = namesText ? namesText.split('\n').filter(n => n.trim().length > 0) : [];
+            document.getElementById('namesCount').textContent = names.length;
+        }
+
+        // Tab switching
+        function switchTab(tab) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+            event.target.classList.add('active');
+            document.getElementById(`${tab}-content`).classList.add('active');
+
+            if (tab === 'messages') updateMessagesTab();
+            if (tab === 'mic') updateMicTab();
+            if (tab === 'loader') updateLoaderTab();
+        }
+
+
+        async function loadMembershipData(reload = false) {
+            try {
+                const url = reload ? '/api/membership/status?reload=true' : '/api/membership/status';
+                const response = await fetch(url);
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                if (data.success) {
+                    State.bots = data.bots || [];
+                    State.membership = {
+                        isRunning: data.isChecking || false,
+                        totalBots: data.totalBots || 0
+                    };
+
+                    document.getElementById('startBtn').disabled = State.membership.isRunning;
+
+                    if (data.reloaded) {
+                        console.log('Data reloaded from file successfully');
+                    }
+
+                    if (State.membership.isRunning && !membershipPoll) {
+                        startMembershipPolling();
+                    }
+                }
+            } catch (error) {
+                console.error('Membership load error:', error);
+            }
+        }
+
+        async function loadMessageTaskData() {
+            try {
+                const response = await fetch('/api/message-task/status');
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (data.success && data.taskStatus) {
+                    State.messageTask = {
+                        isRunning: data.taskStatus.isRunning,
+                        total: data.taskStatus.totalEligible || 0,
+                        completed: data.taskStatus.completed || 0,
+                        processing: data.taskStatus.processing || 0
+                    };
+
+                    document.getElementById('msgStartBtn').disabled = State.messageTask.isRunning;
+                    document.getElementById('msgStopBtn').disabled = !State.messageTask.isRunning;
+                    document.getElementById('msgStatus').textContent = State.messageTask.isRunning ? 'Running' : 'Idle';
+
+                    if (State.messageTask.isRunning && !messagePoll) {
+                        startMessagePolling();
+                    }
+                }
+            } catch (error) {
+                console.error('Message task load error:', error);
+            }
+        }
+
+        async function loadMicTaskData() {
+            try {
+                const response = await fetch('/api/mic-task/status');
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (data.success && data.taskStatus) {
+                    State.micTask = {
+                        isRunning: data.taskStatus.isRunning,
+                        total: data.taskStatus.totalEligible || 0,
+                        completed: data.taskStatus.completed || 0,
+                        connected: data.taskStatus.connected || 0
+                    };
+
+                    document.getElementById('micStartBtn').disabled = State.micTask.isRunning;
+                    document.getElementById('micStopBtn').disabled = !State.micTask.isRunning;
+                    document.getElementById('micStatus').textContent = State.micTask.isRunning ? 'Running' : 'Idle';
+
+                    if (State.micTask.isRunning && !micPoll) {
+                        startMicPolling();
+                    }
+                }
+            } catch (error) {
+                console.error('Mic task load error:', error);
+            }
+        }
+
+        // NEW: Loader data loading
+        async function loadLoaderData() {
+            try {
+                const response = await fetch('/api/loader/status');
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (data.success && data.loaderStatus) {
+                    State.loader = {
+                        isRunning: data.loaderStatus.isRunning,
+                        isConnecting: data.loaderStatus.isConnecting,
+                        isJoining: data.loaderStatus.isJoining,
+                        totalBots: data.loaderStatus.totalBots || 0,
+                        connected: data.loaderStatus.connected || 0,
+                        joined: data.loaderStatus.joined || 0,
+                        failed: data.loaderStatus.failed || 0,
+                        clubCode: data.loaderStatus.clubCode || '2341357',
+                        bots: data.loaderStatus.bots || []
+                    };
+
+                    // Update UI elements
+                    const connectBtn = document.getElementById('connectBotsBtn');
+                    const joinBtn = document.getElementById('joinClubBtn');
+                    const stopBtn = document.getElementById('stopLoaderBtn');
+
+                    connectBtn.disabled = State.loader.isRunning;
+                    joinBtn.disabled = !State.loader.isConnecting && State.loader.connected === 0;
+                    stopBtn.disabled = !State.loader.isRunning;
+
+                    // Update status
+                    let status = 'Idle';
+                    if (State.loader.isConnecting) status = 'Connecting';
+                    else if (State.loader.isJoining) status = 'Joining Club';
+                    else if (State.loader.isRunning) status = 'Running';
+                    document.getElementById('loaderStatus').textContent = status;
+
+                    if (State.loader.isRunning && !loaderPoll) {
+                        startLoaderPolling();
+                    }
+                }
+            } catch (error) {
+                console.error('Loader load error:', error);
+            }
+        }
+
+        async function refresh() {
+            console.log('Refreshing data from file...');
+
+            // Show loading state
+            const refreshBtn = document.querySelector('button[onclick="refresh()"]');
+            const originalText = refreshBtn.innerHTML;
+            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            refreshBtn.disabled = true;
+
+            try {
+                // Reload membership data from file
+                await loadMembershipData(true);
+                // Load other task data normally
+                await loadMessageTaskData();
+                await loadMicTaskData();
+                await loadLoaderData();
+                await loadNameChangeData(); // Add this line
+
+                updateUI();
+
+                console.log('Refresh completed');
+            } catch (error) {
+                console.error('Refresh error:', error);
+            } finally {
+                // Restore button
+                refreshBtn.innerHTML = originalText;
+                refreshBtn.disabled = false;
+            }
+        }
+
+        // Membership check functions
+        async function startCheck() {
+            try {
+                document.getElementById('startBtn').disabled = true;
+
+                const response = await fetch('/api/membership/start', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                if (data.success) {
+                    State.membership.isRunning = true;
+                    startMembershipPolling();
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Start check error:', error);
+                document.getElementById('startBtn').disabled = false;
+            }
+        }
+
+        function startMembershipPolling() {
+            if (membershipPoll) return;
+
+            membershipPoll = setInterval(async () => {
+                await loadMembershipData();
+                updateUI();
+
+                if (!State.membership.isRunning) {
+                    clearInterval(membershipPoll);
+                    membershipPoll = null;
+                    document.getElementById('startBtn').disabled = false;
+                }
+            }, 3000);
+        }
+
+        // Message task functions
+        async function startMessageTask() {
+            try {
+                document.getElementById('msgStartBtn').disabled = true;
+                document.getElementById('msgStatus').textContent = 'Starting...';
+
+                const response = await fetch('/api/message-task/start', { method: 'POST' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                if (data.success) {
+                    State.messageTask.isRunning = true;
+                    document.getElementById('msgStopBtn').disabled = false;
+                    document.getElementById('msgStatus').textContent = 'Running';
+                    startMessagePolling();
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Message task start error:', error);
+                document.getElementById('msgStartBtn').disabled = false;
+                document.getElementById('msgStatus').textContent = 'Error';
+            }
+        }
+
+        async function stopMessageTask() {
+            try {
+                const response = await fetch('/api/message-task/stop', { method: 'POST' });
+                if (response.ok) {
+                    State.messageTask.isRunning = false;
+                    document.getElementById('msgStartBtn').disabled = false;
+                    document.getElementById('msgStopBtn').disabled = true;
+                    document.getElementById('msgStatus').textContent = 'Stopped';
+                }
+            } catch (error) {
+                console.error('Message task stop error:', error);
+            }
+        }
+
+        function startMessagePolling() {
+            if (messagePoll) return;
+
+            messagePoll = setInterval(async () => {
+                await loadMessageTaskData();
+                updateMessageUI();
+
+                if (!State.messageTask.isRunning) {
+                    clearInterval(messagePoll);
+                    messagePoll = null;
+                }
+            }, 3000);
+        }
+
+        // Mic task functions
+        async function startMicTask() {
+            try {
+                document.getElementById('micStartBtn').disabled = true;
+                document.getElementById('micStatus').textContent = 'Starting...';
+
+                const response = await fetch('/api/mic-task/start', { method: 'POST' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                if (data.success) {
+                    State.micTask.isRunning = true;
+                    document.getElementById('micStopBtn').disabled = false;
+                    document.getElementById('micStatus').textContent = 'Running';
+                    startMicPolling();
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Mic task start error:', error);
+                document.getElementById('micStartBtn').disabled = false;
+                document.getElementById('micStatus').textContent = 'Error';
+            }
+        }
+
+        async function stopMicTask() {
+            try {
+                const response = await fetch('/api/mic-task/stop', { method: 'POST' });
+                if (response.ok) {
+                    State.micTask.isRunning = false;
+                    document.getElementById('micStartBtn').disabled = false;
+                    document.getElementById('micStopBtn').disabled = true;
+                    document.getElementById('micStatus').textContent = 'Stopped';
+                }
+            } catch (error) {
+                console.error('Mic task stop error:', error);
+            }
+        }
+
+        function startMicPolling() {
+            if (micPoll) return;
+
+            micPoll = setInterval(async () => {
+                await loadMicTaskData();
+                updateMicUI();
+
+                if (!State.micTask.isRunning) {
+                    clearInterval(micPoll);
+                    micPoll = null;
+                }
+            }, 3000);
+        }
+
+        async function connectBots() {
+    try {
+        const clubCode = document.getElementById('loaderClubCode').value.trim();
+        const botCountInput = document.getElementById('loaderBotCount').value.trim();
+        
+        if (!clubCode) {
+            alert('Please enter a club code');
+            return;
+        }
+
+        // Parse bot count if provided
+        let botCount = null;
+        if (botCountInput) {
+            botCount = parseInt(botCountInput);
+            if (isNaN(botCount) || botCount < 1) {
+                alert('Bot count must be a positive number');
+                return;
+            }
+        }
+
+        document.getElementById('connectBotsBtn').disabled = true;
+        document.getElementById('loaderStatus').textContent = 'Starting...';
+
+        const response = await fetch('/api/loader/connect', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ clubCode, botCount })  // Include botCount
+        });
+
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const data = await response.json();
+        if (data.success) {
+            State.loader.isRunning = true;
+            State.loader.isConnecting = true;
+            State.loader.clubCode = clubCode;
+            document.getElementById('stopLoaderBtn').disabled = false;
+            document.getElementById('loaderStatus').textContent = 'Connecting';
+            document.getElementById('targetClub').textContent = clubCode;
+            
+            // Show how many bots are being used
+            if (data.totalBots < data.availableBots) {
+                document.getElementById('availableBots').textContent = 
+                    `${data.totalBots} / ${data.availableBots}`;
+            } else {
+                document.getElementById('availableBots').textContent = data.availableBots;
+            }
+            
+            startLoaderPolling();
+        } else {
+            throw new Error(data.message);
+        }
+    } catch (error) {
+        console.error('Connect bots error:', error);
+        alert('Failed to connect bots: ' + error.message);
+        document.getElementById('connectBotsBtn').disabled = false;
+        document.getElementById('loaderStatus').textContent = 'Error';
+    }
+}
+        async function joinClub() {
+            try {
+                document.getElementById('joinClubBtn').disabled = true;
+                document.getElementById('loaderStatus').textContent = 'Joining Club...';
+
+                const response = await fetch('/api/loader/join', { method: 'POST' });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+                if (data.success) {
+                    State.loader.isJoining = true;
+                    document.getElementById('loaderStatus').textContent = 'Joining Club';
+                } else {
+                    throw new Error(data.message);
+                }
+            } catch (error) {
+                console.error('Join club error:', error);
+                document.getElementById('joinClubBtn').disabled = false;
+                document.getElementById('loaderStatus').textContent = 'Error';
+            }
+        }
+
+        async function stopLoader() {
+            try {
+                const response = await fetch('/api/loader/stop', { method: 'POST' });
+                if (response.ok) {
+                    State.loader.isRunning = false;
+                    State.loader.isConnecting = false;
+                    State.loader.isJoining = false;
+                    document.getElementById('connectBotsBtn').disabled = false;
+                    document.getElementById('joinClubBtn').disabled = true;
+                    document.getElementById('stopLoaderBtn').disabled = true;
+                    document.getElementById('loaderStatus').textContent = 'Stopped';
+                    document.getElementById('targetClub').textContent = 'Not Set';
+                }
+            } catch (error) {
+                console.error('Stop loader error:', error);
+            }
+        }
+
+        function startLoaderPolling() {
+            if (loaderPoll) return;
+
+            loaderPoll = setInterval(async () => {
+                await loadLoaderData();
+                updateLoaderUI();
+
+                if (!State.loader.isRunning) {
+                    clearInterval(loaderPoll);
+                    loaderPoll = null;
+                }
+            }, 2000);
+        }
+
+        // UI Updates
+        function updateUI() {
+            updateMembershipUI();
+            updateMessageUI();
+            updateMicUI();
+            updateLoaderUI();
+        }
+
+        function updateMembershipUI() {
+            const stats = calculateStats();
+
+            // document.getElementById('totalBots').textContent = State.membership.totalBots;
+            document.getElementById('totalBots').textContent = State.membership.totalBots;
+
+            document.getElementById('members').textContent = stats.members;
+            document.getElementById('nonMembers').textContent = stats.nonMembers;
+            document.getElementById('checking').textContent = stats.checking;
+            document.getElementById('completed').textContent = stats.completed;
+            document.getElementById('msgPerms').textContent = stats.msgPerms;
+            document.getElementById('micPerms').textContent = stats.micPerms;
+            document.getElementById('bothPerms').textContent = stats.bothPerms;
+            document.getElementById('noPerms').textContent = stats.noPerms;
+
+            const progress = State.membership.totalBots > 0
+                ? (stats.completed / State.membership.totalBots) * 100
+                : 0;
+            document.getElementById('checkProgress').style.width = `${progress}%`;
+
+            updateBotList();
+        }
+
+        function updateMessageUI() {
+            document.getElementById('msgCompleted').textContent = State.messageTask.completed;
+            document.getElementById('msgProcessing').textContent = State.messageTask.processing;
+            document.getElementById('msgTotal').textContent = State.messageTask.total;
+
+            const progress = State.messageTask.total > 0
+                ? (State.messageTask.completed / State.messageTask.total) * 100
+                : 0;
+            document.getElementById('msgProgress').style.width = `${progress}%`;
+        }
+
+        function updateMicUI() {
+            document.getElementById('micCompleted').textContent = State.micTask.completed;
+            document.getElementById('micConnected').textContent = State.micTask.connected;
+            document.getElementById('micTotal').textContent = State.micTask.total;
+
+            const progress = State.micTask.total > 0
+                ? (State.micTask.completed / State.micTask.total) * 100
+                : 0;
+            document.getElementById('micProgress').style.width = `${progress}%`;
+        }
+
+        function updateLoaderUI() {
+            document.getElementById('loaderConnected').textContent = State.loader.connected;
+            document.getElementById('loaderJoined').textContent = State.loader.joined;
+            document.getElementById('loaderTotal').textContent = State.loader.totalBots;
+            document.getElementById('loaderFailed').textContent = State.loader.failed;
+            document.getElementById('availableBots').textContent = State.bots.length;
+
+            const progress = State.loader.totalBots > 0
+                ? ((State.loader.connected + State.loader.joined) / State.loader.totalBots) * 100
+                : 0;
+            document.getElementById('loaderProgress').style.width = `${progress}%`;
+
+            // Enable join button when all bots are connected
+            const joinBtn = document.getElementById('joinClubBtn');
+            if (State.loader.connected > 0 && State.loader.connected === State.loader.totalBots && !State.loader.isJoining) {
+                joinBtn.disabled = false;
+            }
+
+            updateLoaderBotList();
+        }
+
+        function calculateStats() {
+            const stats = {
+                members: 0, nonMembers: 0, checking: 0, completed: 0,
+                msgPerms: 0, micPerms: 0, bothPerms: 0, noPerms: 0
+            };
+
+            State.bots.forEach(bot => {
+                if (bot.checking) {
+                    stats.checking++;
+                } else if (bot.hasOwnProperty('membership')) {
+                    stats.completed++;
+
+                    if (bot.membership) {
+                        stats.members++;
+                        if (bot.message) stats.msgPerms++;
+                        if (bot.micTime) stats.micPerms++;
+                        if (bot.message && bot.micTime) stats.bothPerms++;
+                        if (!bot.message && !bot.micTime) stats.noPerms++;
+                    } else {
+                        stats.nonMembers++;
+                        stats.noPerms++;
+                    }
+                }
+            });
+
+            return stats;
+        }
+
+        function updateBotList() {
+            const container = document.getElementById('botList');
+
+            if (State.bots.length === 0) {
+                container.innerHTML = '<div class="empty-state">Click "Start Check" to begin</div>';
+                return;
+            }
+
+            const html = State.bots.map(bot => {
+                let statusClass = '';
+                let statusText = 'pending';
+
+                if (bot.checking) {
+                    statusClass = 'checking';
+                    statusText = 'checking';
+                } else if (bot.hasOwnProperty('membership')) {
+                    statusClass = bot.membership ? 'member' : 'non-member';
+                    statusText = bot.membership ? 'member' : 'non-member';
+                }
+
+                return `
+                    <div class="bot-item ${statusClass}">
+                        <div class="bot-name">${bot.name || 'Unknown'}</div>
+                        <div class="status-badge badge-${statusClass}">${statusText}</div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function updateLoaderBotList() {
+            const container = document.getElementById('loaderBotList');
+
+            if (State.loader.bots.length === 0) {
+                container.innerHTML = '<div class="empty-state">Click "Connect Bots" to begin</div>';
+                return;
+            }
+
+            const html = State.loader.bots.map(bot => {
+                let statusClass = 'idle';
+                let statusText = 'idle';
+
+                if (bot.connecting) {
+                    statusClass = 'checking';
+                    statusText = 'connecting';
+                } else if (bot.connected) {
+                    statusClass = 'connected';
+                    statusText = 'connected';
+                } else if (bot.joining) {
+                    statusClass = 'joining';
+                    statusText = 'joining';
+                } else if (bot.joined) {
+                    statusClass = 'member';
+                    statusText = 'joined';
+                } else if (bot.failed) {
+                    statusClass = 'non-member';
+                    statusText = 'failed';
+                }
+
+                return `
+                    <div class="bot-item ${statusClass}">
+                        <div class="bot-name">${bot.name || 'Unknown'}</div>
+                        <div class="status-badge badge-${statusClass}">${statusText}</div>
+                    </div>
+                `;
+            }).join('');
+
+            container.innerHTML = html;
+        }
+
+        function updateMessagesTab() {
+            const eligible = State.bots.filter(bot =>
+                bot.hasOwnProperty('membership') && bot.membership && !bot.message
+            );
+
+            const container = document.getElementById('msgBotList');
+
+            if (eligible.length === 0) {
+                container.innerHTML = '<div class="empty-state">No eligible bots found</div>';
+                return;
+            }
+
+            const html = eligible.map(bot => `
+                <div class="bot-item member">
+                    <div class="bot-name">${bot.name || 'Unknown'}</div>
+                    <div class="status-badge badge-member">Eligible</div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        function updateMicTab() {
+            const eligible = State.bots.filter(bot =>
+                bot.hasOwnProperty('membership') && bot.membership && !bot.micTime
+            );
+
+            const container = document.getElementById('micBotList');
+
+            if (eligible.length === 0) {
+                container.innerHTML = '<div class="empty-state">No eligible bots found</div>';
+                return;
+            }
+
+            const html = eligible.map(bot => `
+                <div class="bot-item member">
+                    <div class="bot-name">${bot.name || 'Unknown'}</div>
+                    <div class="status-badge badge-member">Eligible</div>
+                </div>
+            `).join('');
+
+            container.innerHTML = html;
+        }
+
+        function updateLoaderTab() {
+            // Update club code input with current value
+            document.getElementById('loaderClubCode').value = State.loader.clubCode;
+            document.getElementById('targetClub').textContent = State.loader.clubCode || 'Not Set';
+            updateLoaderUI();
+        }
+        // Add these functions in the <script> section
+
+        // Load club code from backend
+        async function loadClubCode() {
+            try {
+                const response = await fetch('/api/config/club-code');
+                if (!response.ok) return;
+
+                const data = await response.json();
+                if (data.success) {
+                    const clubCode = data.clubCode;
+                    document.getElementById('membershipClubCode').value = clubCode;
+                    document.getElementById('loaderClubCode').value = clubCode;
+                    console.log('Club code loaded:', clubCode);
+                }
+            } catch (error) {
+                console.error('Load club code error:', error);
+            }
+        }
+
+        // Update club code
+        async function updateClubCode() {
+            try {
+                const clubCode = document.getElementById('membershipClubCode').value.trim();
+
+                if (!clubCode) {
+                    alert('Please enter a club code');
+                    return;
+                }
+
+                const updateBtn = document.querySelector('button[onclick="updateClubCode()"]');
+                const originalText = updateBtn.innerHTML;
+                updateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                updateBtn.disabled = true;
+
+                const response = await fetch('/api/config/club-code', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ clubCode })
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update both input fields
+                    document.getElementById('membershipClubCode').value = data.clubCode;
+                    document.getElementById('loaderClubCode').value = data.clubCode;
+                    document.getElementById('targetClub').textContent = data.clubCode;
+
+                    alert('Club code updated successfully!');
+                    console.log('Club code updated to:', data.clubCode);
+                } else {
+                    throw new Error(data.message);
+                }
+
+                updateBtn.innerHTML = originalText;
+                updateBtn.disabled = false;
+
+            } catch (error) {
+                console.error('Update club code error:', error);
+                alert('Failed to update club code: ' + error.message);
+
+                const updateBtn = document.querySelector('button[onclick="updateClubCode()"]');
+                updateBtn.innerHTML = '<i class="fas fa-save"></i> Update Club Code';
+                updateBtn.disabled = false;
+            }
+        }
+
+        // Update the existing loadAllData function to include club code
+        async function loadAllData() {
+            try {
+                await loadClubCode(); // NEW: Load club code first
+                await loadMembershipData();
+                await loadMessageTaskData();
+                await loadMicTaskData();
+                await loadNameChangeData(); // Add this line
+
+                await loadLoaderData();
+                updateUI();
+            } catch (error) {
+                console.error('Load error:', error);
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', loadAllData);
+
+    </script>
+</body>
+
+</html>

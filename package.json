@@ -1,0 +1,25 @@
+{
+    "name": "lstar",
+    "version": "1.0.0",
+    "main": "bot.js",
+    "scripts": {
+        "test": "echo \"Error: no test specified\" && exit 1"
+    },
+    "keywords": [],
+    "author": "",
+    "license": "ISC",
+    "description": "",
+    "dependencies": {
+        "cors": "^2.8.5",
+        "crypto": "^1.0.1",
+        "express": "^5.1.0",
+        "luxon": "^3.5.0",
+        "pcap-parser": "^0.2.1",
+        "qrcode": "^1.5.4",
+        "readline": "^1.3.0",
+        "socks-proxy-agent": "^8.0.5",
+        "tunnel": "^0.0.6",
+        "winston": "^3.17.0",
+        "ws": "^8.18.3"
+    }
+}
